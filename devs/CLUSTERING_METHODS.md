@@ -106,7 +106,7 @@ python3 tools/cluster_ads_dbscan.py build/NPA_Taiwan_ADShelter.osm
 
 # K-means (requires virtual environment)
 source .venv/bin/activate
-python3 tools/cluster_ads_kmeans.py build/NPA_Taiwan_ADShelter.osm --zoom-levels 16 15 14 13 12
+python3 devs/cluster_ads_kmeans.py build/NPA_Taiwan_ADShelter.osm --zoom-levels 16 15 14 13 12
 ```
 
 ## 📁 Output Files

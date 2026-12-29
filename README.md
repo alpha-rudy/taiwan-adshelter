@@ -11,6 +11,13 @@ This project converts the air defense shelters of the NPA from KML files (https:
 * cap={from rough 可容納人數}
 * addr:housenumber={from 地址}
 * desc:*={from parts of description}
+* ads16in=yes, on the shelters a Z16 capsule stands for (map only)
+
+Capsule nodes (map only), one set per zoom level, made by `tools/group_ads_capsules.py`:
+
+* ads13, ads14, ads15, ads16={how many people the shelters around hold together, at least: 0, 100, 1000, 5000, 10000, 20000, 50000, 100000}
+
+The styles of [taiwan-topo](https://github.com/alpha-rudy/taiwan-topo) draw them. Its `osm_scripts/poi_groups.py` holds the same rules for the main map; change both together.
 
 ## Migration steps for new KML files
 

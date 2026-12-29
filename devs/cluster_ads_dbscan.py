@@ -275,10 +275,10 @@ def generate_cluster_tags(cluster: Cluster, zoom_level: int) -> Dict[str, str]:
         largest_node = max(cluster.nodes, key=lambda n: int(n.tags.get('cap', '0') or '0'))
         
         # Add some representative tags
-        if '所在縣市' in largest_node.tags:
-            tags['cluster:primary_city'] = largest_node.tags['所在縣市']
-        if '轄管分局' in largest_node.tags:
-            tags['cluster:primary_authority'] = largest_node.tags['轄管分局']
+        if 'desc:所在縣市' in largest_node.tags:
+            tags['cluster:primary_city'] = largest_node.tags['desc:所在縣市']
+        if 'desc:轄管分局' in largest_node.tags:
+            tags['cluster:primary_authority'] = largest_node.tags['desc:轄管分局']
     
     return tags
 

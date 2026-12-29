@@ -7,8 +7,9 @@ end=$3
 [ -f $add ] || exit 1
 [ -z $end ] || exit 1
 
+# a function, not an alias: a script does not expand aliases
 if [ $(uname) != 'Darwin' ]; then
-alias gsed='sed'
+gsed() { sed "$@"; }
 fi
 
 let $(osmium fileinfo -e $target | \

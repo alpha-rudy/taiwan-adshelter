@@ -28,20 +28,21 @@ $(BUILD_DIR)/$(MAP_NAME).osm: tools/convert_kml_to_osm.py srcs/*.kml
 	mkdir -p $(BUILD_DIR)
 	python3 tools/convert_kml_to_osm.py --start-id -1000 srcs/ $(BUILD_DIR)/$(MAP_NAME).osm
 
+# the shelters (those in a Z16 capsule tagged ads16in) and the capsules of each zoom level
 .PHONY: clusters
 clusters: $(BUILD_DIR)/$(MAP_NAME)-clustered.pbf
-$(BUILD_DIR)/$(MAP_NAME)-clustered.pbf: $(BUILD_DIR)/$(MAP_NAME)-ren.pbf $(BUILD_DIR)/$(MAP_NAME)_KMEANS_Z16.osm $(BUILD_DIR)/$(MAP_NAME)_KMEANS_Z15.osm $(BUILD_DIR)/$(MAP_NAME)_KMEANS_Z14.osm $(BUILD_DIR)/$(MAP_NAME)_KMEANS_Z13.osm $(BUILD_DIR)/$(MAP_NAME)_KMEANS_Z12.osm
-	cp -a $(BUILD_DIR)/$(MAP_NAME)-ren.pbf $@
-	./tools/osmium-append.sh $@ $(BUILD_DIR)/$(MAP_NAME)_KMEANS_Z16.osm
-	./tools/osmium-append.sh $@ $(BUILD_DIR)/$(MAP_NAME)_KMEANS_Z15.osm
-	./tools/osmium-append.sh $@ $(BUILD_DIR)/$(MAP_NAME)_KMEANS_Z14.osm
-	./tools/osmium-append.sh $@ $(BUILD_DIR)/$(MAP_NAME)_KMEANS_Z13.osm
-	./tools/osmium-append.sh $@ $(BUILD_DIR)/$(MAP_NAME)_KMEANS_Z12.osm
+CAPSULES := $(foreach z,16 15 14 13,$(BUILD_DIR)/$(MAP_NAME)_CAPSULE_Z$(z).osm)
+$(BUILD_DIR)/$(MAP_NAME)-clustered.pbf: $(BUILD_DIR)/$(MAP_NAME)_MEMBERS-ren.pbf $(CAPSULES)
+	cp -a $< $@
+	set -e; for f in $(CAPSULES); do ./tools/osmium-append.sh $@ $$f; done
 
-# Pattern rule for K-means clustering by zoom level
-# % matches the zoom level (12, 13, 14, 15, 16)
-$(BUILD_DIR)/$(MAP_NAME)_KMEANS_Z%.osm: $(BUILD_DIR)/$(MAP_NAME).osm tools/cluster_ads_kmeans.py
-	python3 tools/cluster_ads_kmeans.py $< --output-dir $(BUILD_DIR) --zoom-levels $*
+# Pattern rule for the capsules by zoom level
+# % matches the zoom level (13, 14, 15, 16)
+$(BUILD_DIR)/$(MAP_NAME)_CAPSULE_Z%.osm: $(BUILD_DIR)/$(MAP_NAME).osm tools/group_ads_capsules.py
+	python3 tools/group_ads_capsules.py $< --output-dir $(BUILD_DIR) --zoom-levels $*
+
+$(BUILD_DIR)/$(MAP_NAME)_MEMBERS.osm: $(BUILD_DIR)/$(MAP_NAME).osm tools/group_ads_capsules.py
+	python3 tools/group_ads_capsules.py $< --members $@
 
 .PHONY: ren
 ren: $(BUILD_DIR)/$(MAP_NAME)-ren.pbf
